@@ -14,7 +14,7 @@ const NOME_APRESENTADOR_2 = "DELNI";
 
 // Cores de cada "autor" da fala — mesma paleta usada no Halleluya
 const CORES = {
-  ap1: { bg: "#ff3299", label: NOME_APRESENTADOR_1 },   // rosa
-  ap2: { bg: "#20fa18", label: NOME_APRESENTADOR_2 },   // verde
+  ap1: { bg: "#20fa18", label: NOME_APRESENTADOR_1 },   // verde
+  ap2: { bg: "#2f9bff", label: NOME_APRESENTADOR_2 },   // azul
   aviso: { bg: "#e9da0e", label: "Todos" }        // amarelo
 };
