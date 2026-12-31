@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Réveillon da Paz — Deixas</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="Deixas" />
+<meta name="theme-color" content="#05070d" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #101c33 0%, #05070d 65%);
+    font-family: -apple-system, system-ui, sans-serif;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    gap: 28px;
+  }
+  img { width: 240px; max-width: 70vw; }
+  .links {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    width: 100%;
+    max-width: 320px;
+  }
+  a.btn {
+    display: block;
+    text-align: center;
+    padding: 18px;
+    border-radius: 12px;
+    font-size: 17px;
+    font-weight: 700;
+    text-decoration: none;
+    color: white;
+    background: #2563eb;
+  }
+  a.btn.secondary {
+    background: #10182a;
+    border: 1px solid rgba(56,189,248,0.3);
+  }
+</style>
+</head>
+<body>
+  <img src="assets/logo-reveillon.svg" />
+  <div class="links">
+    <a class="btn" href="painel.html">Conteúdo</a>
+    <a class="btn secondary" href="tela.html">Dálias</a>
+    <a class="btn secondary" href="diretora.html">Diretora</a>
+  </div>
+</body>
+</html>

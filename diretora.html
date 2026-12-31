@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Deixas — Réveillon da Paz (Diretora)</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="Deixas" />
+<meta name="theme-color" content="#05070d" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: radial-gradient(ellipse at top, #101c33 0%, #05070d 65%);
+    font-family: -apple-system, system-ui, sans-serif;
+    color: white;
+    overflow-x: hidden;
+  }
+  #wrap {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+  }
+
+  #topbar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px 0 6px;
+    opacity: 0.9;
+    border-bottom: 2px solid rgba(56,189,248,0.12);
+  }
+  #topbar img { height: 30px; width: auto; }
+  #tagDiretora {
+    text-align: center;
+    font-size: 11px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.5;
+    padding-bottom: 10px;
+  }
+
+  /* ===== Tela 1: grade de blocos ===== */
+  #telaBlocos { flex: 1; padding: 20px 22px 60px; }
+  #telaBlocos h2 {
+    text-align: center;
+    font-size: 15px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    opacity: 0.6;
+    margin: 0 0 22px;
+  }
+  #gradeBlocos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 16px;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .card-bloco {
+    aspect-ratio: 1;
+    border-radius: 16px;
+    background: #10182a;
+    border: 1px solid rgba(56,189,248,0.25);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px;
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.12s, border-color 0.12s;
+    position: relative;
+  }
+  .card-bloco:active { transform: scale(0.96); }
+  .card-bloco:hover { border-color: rgba(56,189,248,0.7); }
+  .card-bloco .icone {
+    width: 46px;
+    height: 46px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #2563eb, #38bdf8);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+  }
+  .card-bloco .nome { font-size: 14px; font-weight: 700; line-height: 1.3; word-break: break-word; }
+  .card-bloco .qtd { font-size: 11px; opacity: 0.5; }
+  .card-bloco .progresso {
+    font-size: 10px;
+    font-weight: 700;
+    color: #4ade80;
+    opacity: 0.9;
+  }
+
+  #semBlocos { text-align: center; opacity: 0.4; font-size: 16px; padding: 60px 20px; }
+
+  #voltarIndexBtn {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #10182a;
+    color: #7dd3fc;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 1px solid rgba(56,189,248,0.3);
+  }
+
+  /* ===== Tela 2: falas do bloco ===== */
+  #telaFalas { display: none; flex: 1; flex-direction: column; }
+  #telaFalas.visible { display: flex; }
+  #telaBlocos.hidden { display: none; }
+
+  #falasBar {
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 2px solid rgba(56,189,248,0.15);
+  }
+  #voltarBtn {
+    padding: 9px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(56,189,248,0.3);
+    background: #10182a;
+    color: #7dd3fc;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #falasBar .titulo { font-size: 16px; font-weight: 700; flex: 1; }
+  #limparMarcacoesBtn {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid rgba(220,38,38,0.4);
+    background: rgba(220,38,38,0.15);
+    color: #fca5a5;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  #lista {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 18px 20px 60px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .item {
+    padding: 14px 16px;
+    border-radius: 12px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    transition: opacity 0.15s;
+  }
+  .item .checkWrap {
+    flex: 0 0 auto;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    border: 2px solid rgba(255,255,255,0.35);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 15px;
+    font-weight: 900;
+    margin-top: 2px;
+  }
+  .item.feito .checkWrap {
+    background: #16a34a;
+    border-color: #16a34a;
+  }
+  .item .numBadge {
+    flex: 0 0 auto;
+    font-size: 20px;
+    font-weight: 900;
+    line-height: 1;
+    min-width: 26px;
+    text-align: center;
+    padding-top: 3px;
+  }
+  .item .conteudo { flex: 1; min-width: 0; }
+  .item .lbl {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    margin-bottom: 5px;
+  }
+  .item .txt { font-size: 20px; font-weight: 700; line-height: 1.3; }
+  .item.feito {
+    opacity: 0.4;
+  }
+  .item.feito .txt { text-decoration: line-through; }
+
+  #vazio { text-align: center; opacity: 0.4; font-size: 18px; padding: 60px 20px; }
+
+  .secaoTitulo {
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: #7dd3fc;
+    border-top: 1px solid rgba(56,189,248,0.25);
+    padding-top: 12px;
+    margin-top: 4px;
+  }
+  .secaoTitulo:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+
+  #statusDot {
+    position: fixed;
+    top: 12px;
+    right: 14px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #38bdf8;
+    box-shadow: 0 0 6px #38bdf8;
+  }
+  #statusDot.off { background: #dc2626; box-shadow: 0 0 6px #dc2626; }
+</style>
+</head>
+<body>
+
+<div id="wrap">
+  <div id="topbar">
+    <img src="assets/logo-reveillon.svg" alt="Réveillon da Paz" />
+  </div>
+  <div id="tagDiretora">Visão da Diretora</div>
+
+  <div id="telaBlocos">
+    <div style="max-width:760px;margin:0 auto 14px;">
+      <a href="index.html" id="voltarIndexBtn">← Voltar</a>
+    </div>
+    <h2>Escolha o bloco</h2>
+    <div id="gradeBlocos"></div>
+  </div>
+
+  <div id="telaFalas">
+    <div id="falasBar">
+      <button id="voltarBtn">← Blocos</button>
+      <div class="titulo" id="tituloBloco"></div>
+      <button id="limparMarcacoesBtn" title="Desmarcar tudo neste bloco">↺ Reiniciar</button>
+    </div>
+    <div id="lista"></div>
+  </div>
+</div>
+<div id="statusDot"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+const telaBlocos = document.getElementById("telaBlocos");
+const telaFalas = document.getElementById("telaFalas");
+const gradeBlocos = document.getElementById("gradeBlocos");
+const listaDiv = document.getElementById("lista");
+const tituloBloco = document.getElementById("tituloBloco");
+const statusDot = document.getElementById("statusDot");
+
+function escapeHtml(str) {
+  const div = document.createElement("div");
+  div.textContent = str;
+  return div.innerHTML;
+}
+
+let blocoAberto = null; // null = tela de grade
+let falasDoBlocoAtual = []; // cache das falas do bloco aberto, para calcular progresso
+
+// ---------- Marcações "já falado" — privadas deste dispositivo (localStorage) ----------
+function chaveMarcacoes(bloco) {
+  return "reveillon_diretora_marcado__" + bloco;
+}
+
+function getMarcacoes(bloco) {
+  try {
+    const raw = localStorage.getItem(chaveMarcacoes(bloco));
+    return raw ? JSON.parse(raw) : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+function setMarcacoes(bloco, obj) {
+  localStorage.setItem(chaveMarcacoes(bloco), JSON.stringify(obj));
+}
+
+function alternarMarcacao(bloco, falaId) {
+  const marcadas = getMarcacoes(bloco);
+  if (marcadas[falaId]) {
+    delete marcadas[falaId];
+  } else {
+    marcadas[falaId] = true;
+  }
+  setMarcacoes(bloco, marcadas);
+  return marcadas;
+}
+
+// ---------- Navegação ----------
+function mostrarGrade() {
+  blocoAberto = null;
+  localStorage.removeItem("reveillon_tela_bloco");
+  telaFalas.classList.remove("visible");
+  telaBlocos.classList.remove("hidden");
+  carregarBlocos();
+}
+
+function abrirBloco(nome) {
+  blocoAberto = nome;
+  localStorage.setItem("reveillon_tela_bloco", nome);
+  tituloBloco.textContent = nome;
+  telaBlocos.classList.add("hidden");
+  telaFalas.classList.add("visible");
+  carregarFalasDoBloco(nome);
+}
+
+document.getElementById("voltarBtn").addEventListener("click", mostrarGrade);
+
+document.getElementById("limparMarcacoesBtn").addEventListener("click", () => {
+  if (!blocoAberto) return;
+  if (!confirm(`Desmarcar todas as falas já lidas no bloco "${blocoAberto}"?`)) return;
+  setMarcacoes(blocoAberto, {});
+  renderFalas(falasDoBlocoAtual);
+});
+
+async function carregarBlocos() {
+  const { data, error } = await sb.from("falas_reveillon").select("bloco, created_at").order("created_at", { ascending: true });
+  if (error) {
+    statusDot.classList.add("off");
+    return;
+  }
+  statusDot.classList.remove("off");
+
+  const contagem = {};
+  const ordem = [];
+  (data || []).forEach(d => {
+    if (!d.bloco) return;
+    if (!(d.bloco in contagem)) { contagem[d.bloco] = 0; ordem.push(d.bloco); }
+    contagem[d.bloco]++;
+  });
+
+  if (ordem.length === 0) {
+    gradeBlocos.innerHTML = `<div id="semBlocos">Nenhum bloco criado ainda.<br>Aguardando o painel enviar a primeira fala.</div>`;
+  } else {
+    gradeBlocos.innerHTML = "";
+    ordem.forEach(nome => {
+      const marcadas = getMarcacoes(nome);
+      const feitas = Object.keys(marcadas).length;
+      const card = document.createElement("div");
+      card.className = "card-bloco";
+      card.innerHTML = `
+        <div class="icone">🎤</div>
+        <div class="nome">${escapeHtml(nome)}</div>
+        <div class="qtd">${contagem[nome]} fala${contagem[nome] === 1 ? "" : "s"}</div>
+        <div class="progresso">${feitas > 0 ? feitas + " já lidas" : ""}</div>
+      `;
+      card.addEventListener("click", () => abrirBloco(nome));
+      gradeBlocos.appendChild(card);
+    });
+  }
+
+  if (blocoAberto) carregarFalasDoBloco(blocoAberto);
+}
+
+async function carregarFalasDoBloco(bloco) {
+  const { data, error } = await sb
+    .from("falas_reveillon")
+    .select("*")
+    .eq("bloco", bloco)
+    .order("ordem", { ascending: true })
+    .order("id", { ascending: true });
+
+  if (error) {
+    listaDiv.innerHTML = `<div id="vazio">Erro ao carregar o bloco</div>`;
+    return;
+  }
+  falasDoBlocoAtual = data || [];
+  renderFalas(falasDoBlocoAtual);
+}
+
+function renderFalas(data) {
+  if (!data || data.length === 0) {
+    listaDiv.innerHTML = `<div id="vazio">Nenhuma fala neste bloco ainda</div>`;
+    return;
+  }
+
+  const marcadas = getMarcacoes(blocoAberto);
+
+  listaDiv.innerHTML = "";
+  let ultimaSecao = undefined;
+  let contador = 0;
+  data.forEach((item) => {
+    if (item.secao && item.secao !== ultimaSecao) {
+      const h = document.createElement("div");
+      h.className = "secaoTitulo";
+      h.textContent = item.secao;
+      listaDiv.appendChild(h);
+      ultimaSecao = item.secao;
+    }
+    contador++;
+    const cfg = CORES[item.autor] || { bg: "#555", label: item.autor };
+    const feito = !!marcadas[item.id];
+
+    const div = document.createElement("div");
+    div.className = "item" + (feito ? " feito" : "");
+    div.style.background = cfg.bg + "26";
+    div.style.borderLeft = `4px solid ${cfg.bg}`;
+    div.innerHTML = `
+      <div class="numBadge" style="color:${cfg.bg}">${contador}</div>
+      <div class="checkWrap">${feito ? "✓" : ""}</div>
+      <div class="conteudo">
+        <div class="lbl" style="color:${cfg.bg}">${cfg.label}</div>
+        <div class="txt">${escapeHtml(item.texto)}</div>
+      </div>
+    `;
+    div.addEventListener("click", () => {
+      alternarMarcacao(blocoAberto, item.id);
+      renderFalas(falasDoBlocoAtual);
+    });
+    listaDiv.appendChild(div);
+  });
+}
+
+async function iniciar() {
+  const salvo = localStorage.getItem("reveillon_tela_bloco");
+  await carregarBlocos();
+  if (salvo) {
+    abrirBloco(salvo);
+  }
+}
+iniciar();
+
+// Realtime: qualquer mudança recarrega a grade (e as falas do bloco aberto, se houver)
+sb
+  .channel("falas-diretora")
+  .on("postgres_changes", { event: "*", schema: "public", table: "falas_reveillon" }, () => {
+    carregarBlocos();
+  })
+  .subscribe();
+
+// Registrar service worker (PWA)
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+
+// Reconecta ao voltar do background/sleep do tablet
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") carregarBlocos();
+});
+</script>
+</body>
+</html>

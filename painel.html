@@ -1,0 +1,827 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Réveillon da Paz — Dálias</title>
+<link rel="manifest" href="manifest.json" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<meta name="apple-mobile-web-app-title" content="Deixas" />
+<meta name="theme-color" content="#05070d" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<style>
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  body {
+    font-family: -apple-system, system-ui, sans-serif;
+    background: radial-gradient(ellipse at top, #101c33 0%, #05070d 65%);
+    color: #f5f5f5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 6px 12px;
+    padding-top: calc(6px + env(safe-area-inset-top));
+    padding-bottom: calc(6px + env(safe-area-inset-bottom));
+  }
+  h1 { font-size: 13px; font-weight: 600; margin: 0 0 4px; opacity: 0.9; display: flex; align-items: center; gap: 10px; justify-content: center; flex: 0 0 auto; }
+
+  #topoBarWrap {
+    width: 100%;
+    max-width: 1200px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 4px;
+    flex: 0 0 auto;
+  }
+  #voltarIndexBtn {
+    padding: 5px 12px;
+    border-radius: 8px;
+    background: #10182a;
+    color: #7dd3fc;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    border: 1px solid rgba(56,189,248,0.3);
+    text-decoration: none;
+    display: inline-block;
+  }
+
+  #pinScreen {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20vh;
+  }
+  #pinInput {
+    font-size: 28px;
+    letter-spacing: 8px;
+    text-align: center;
+    width: 180px;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(56,189,248,0.25);
+    background: #10182a;
+    color: white;
+  }
+  #pinBtn {
+    padding: 10px 24px;
+    border-radius: 10px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    font-size: 16px;
+    cursor: pointer;
+  }
+  #pinError { color: #f87171; font-size: 14px; min-height: 18px; }
+
+  #painel {
+    display: none;
+    width: 100%;
+    max-width: 1200px;
+    height: 100%;
+    flex-direction: column;
+    gap: 5px;
+    min-height: 0;
+  }
+  #painel.visible { display: flex; }
+
+  .toolbar { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; flex: 0 0 auto; }
+  .toolbar button {
+    padding: 3px 7px;
+    border-radius: 6px;
+    background: #10182a;
+    color: white;
+    font-size: 10px;
+    cursor: pointer;
+    border: 1px solid rgba(56,189,248,0.25);
+    white-space: nowrap;
+  }
+  #blocoInput {
+    flex: 1;
+    min-width: 140px;
+    padding: 3px 7px;
+    border-radius: 6px;
+    border: 1px solid rgba(56,189,248,0.3);
+    background: #10182a;
+    color: white;
+    font-size: 11px;
+  }
+
+  #menuBlocos {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    margin-top: 4px;
+    background: #05070d;
+    border: 1px solid rgba(56,189,248,0.4);
+    border-radius: 10px;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.6);
+    z-index: 100;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  #menuBlocos.visible { display: block; }
+  #menuBlocos .opcaoBloco {
+    padding: 10px 14px;
+    font-size: 13px;
+    cursor: pointer;
+    border-bottom: 1px solid rgba(56,189,248,0.1);
+  }
+  #menuBlocos .opcaoBloco:last-child { border-bottom: none; }
+  #menuBlocos .opcaoBloco:hover, #menuBlocos .opcaoBloco:active { background: rgba(56,189,248,0.15); }
+  #menuBlocos .vazioMenu { padding: 12px 14px; font-size: 12px; opacity: 0.5; }
+
+  #colunas {
+    display: flex;
+    gap: 16px;
+    align-items: stretch;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
+  #colEditor, #colPreview {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 0;
+  }
+  .colTitulo {
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    opacity: 0.5;
+    flex: 0 0 auto;
+  }
+
+  #editor {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    font-size: 15px;
+    line-height: 1.75;
+    padding: 12px;
+    border-radius: 12px;
+    border: 1px solid rgba(56,189,248,0.2);
+    background: #10182a;
+    color: white;
+    white-space: pre-wrap;
+  }
+  #editor, #editor * {
+    color: white !important;
+    -webkit-text-fill-color: white !important;
+  }
+  #editor > div, #editor > p {
+    margin-bottom: 10px;
+  }
+  #editor:empty::before { content: attr(data-placeholder); opacity: 0.4; }
+  #editor mark {
+    border-radius: 4px;
+    padding: 2px 4px;
+    display: inline;
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+  }
+  #editor .secaoLinha {
+    display: block;
+    font-weight: 800;
+    font-size: 13px;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #7dd3fc !important;
+    -webkit-text-fill-color: #7dd3fc !important;
+    opacity: 0.9;
+    margin: 4px 0 2px;
+  }
+
+  #preview {
+    width: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(56,189,248,0.15);
+    background: #0a0f1a;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  #preview .secaoTitulo {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+    color: #7dd3fc;
+    border-top: 1px solid rgba(56,189,248,0.2);
+    padding-top: 8px;
+    margin-top: 2px;
+  }
+  #preview .secaoTitulo:first-child { border-top: none; margin-top: 0; padding-top: 0; }
+  #preview .fala {
+    padding: 8px 10px;
+    border-radius: 8px;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+  #preview .fala .numBadge {
+    flex: 0 0 auto;
+    font-size: 15px;
+    font-weight: 900;
+    line-height: 1;
+    min-width: 18px;
+    text-align: center;
+  }
+  #preview .fala .conteudoFala { flex: 1; min-width: 0; }
+  #preview .fala .lbl {
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+    opacity: 0.9;
+  }
+  #preview .fala .txt { font-size: 13px; font-weight: 600; line-height: 1.3; }
+  #previewVazio { opacity: 0.35; font-size: 13px; text-align: center; padding: 30px 10px; }
+
+  @media (max-width: 860px) {
+    #colunas { flex-direction: column; }
+  }
+
+  #selMenu {
+    position: fixed;
+    display: none;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 10px;
+    background: #05070d;
+    border: 1px solid rgba(56,189,248,0.4);
+    box-shadow: 0 6px 18px rgba(0,0,0,0.5);
+    z-index: 9999;
+  }
+  #selMenu button {
+    border: none;
+    border-radius: 8px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: white;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  #enviarTudoBtn {
+    padding: 8px;
+    border-radius: 8px;
+    border: none;
+    background: #16a34a;
+    color: white;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    flex: 0 0 auto;
+  }
+  #enviarTudoBtn:disabled { background: #262b38; cursor: not-allowed; opacity: 0.6; }
+
+  #status { text-align: center; font-size: 11px; min-height: 12px; opacity: 0.8; flex: 0 0 auto; }
+
+  .legenda { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; font-size: 10px; opacity: 0.7; flex: 0 0 auto; }
+  .legenda span { display: flex; align-items: center; gap: 3px; }
+  .legenda i { width: 7px; height: 7px; border-radius: 50%; display: inline-block; }
+
+  .aviso-substituir {
+    font-size: 10px;
+    text-align: center;
+    opacity: 0.5;
+    flex: 0 0 auto;
+  }
+</style>
+</head>
+<body>
+
+<div id="pinScreen">
+  <img src="assets/logo-reveillon.svg" alt="Réveillon da Paz" style="width:220px;max-width:70vw;margin-bottom:10px;" />
+  <h1>🔒 Painel de Deixas</h1>
+  <input type="password" id="pinInput" inputmode="numeric" maxlength="8" placeholder="PIN" />
+  <button id="pinBtn">Entrar</button>
+  <div id="pinError"></div>
+</div>
+
+<div id="topoBarWrap" style="display:none;">
+  <a href="index.html" id="voltarIndexBtn">← Voltar</a>
+</div>
+
+<div id="painel">
+  <h1><img src="assets/logo-reveillon.svg" alt="" style="height:32px;width:auto;" /></h1>
+
+  <div class="legenda" id="legenda"></div>
+
+  <div class="toolbar" style="position:relative;">
+    <input id="blocoInput" placeholder="Nome do bloco (ex: Abertura)" list="blocosExistentes" />
+    <datalist id="blocosExistentes"></datalist>
+    <button id="escolherBlocoBtn">📂 Blocos</button>
+    <button id="limparBtn">🗑️ Limpar</button>
+    <div id="menuBlocos"></div>
+  </div>
+  <div class="aviso-substituir">Use <strong>#</strong> para seção. Selecione texto + <strong>1/2/3</strong> para marcar (0 remove).</div>
+
+  <div id="colunas">
+    <div id="colEditor">
+      <div class="colTitulo">Editor</div>
+      <div id="editor" contenteditable="true" data-placeholder="Cole aqui o roteiro. Use # para criar seções. Selecione um trecho e marque de quem é a fala."></div>
+    </div>
+    <div id="colPreview">
+      <div class="colTitulo">Prévia (como vai aparecer nos tablets)</div>
+      <div id="preview"><div id="previewVazio">Marque falas no editor para ver a prévia aqui</div></div>
+    </div>
+  </div>
+
+  <button id="enviarTudoBtn" disabled>Enviar</button>
+  <div id="status"></div>
+</div>
+
+<div id="selMenu"></div>
+
+<script src="config.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ---------- PIN ----------
+const pinScreen = document.getElementById("pinScreen");
+const painel = document.getElementById("painel");
+const pinInput = document.getElementById("pinInput");
+const pinError = document.getElementById("pinError");
+const topoBarWrap = document.getElementById("topoBarWrap");
+
+function tentarEntrar() {
+  if (pinInput.value === PAINEL_PIN) {
+    sessionStorage.setItem("reveillon_auth", "1");
+    entrarPainel();
+  } else {
+    pinError.textContent = "PIN incorreto";
+    pinInput.value = "";
+  }
+}
+document.getElementById("pinBtn").addEventListener("click", tentarEntrar);
+pinInput.addEventListener("keydown", (e) => { if (e.key === "Enter") tentarEntrar(); });
+
+function entrarPainel() {
+  pinScreen.style.display = "none";
+  painel.classList.add("visible");
+  topoBarWrap.style.display = "flex";
+  carregarBlocosExistentes();
+}
+
+if (sessionStorage.getItem("reveillon_auth") === "1") {
+  entrarPainel();
+}
+
+// ---------- Legenda ----------
+const legendaDiv = document.getElementById("legenda");
+Object.values(CORES).forEach((cfg) => {
+  const span = document.createElement("span");
+  span.innerHTML = `<i style="background:${cfg.bg}"></i>${cfg.label}`;
+  legendaDiv.appendChild(span);
+});
+
+const chavesAutor = Object.keys(CORES);
+
+// ---------- Editor ----------
+const editor = document.getElementById("editor");
+const statusEl = document.getElementById("status");
+const selMenu = document.getElementById("selMenu");
+const blocoInput = document.getElementById("blocoInput");
+const blocosDatalist = document.getElementById("blocosExistentes");
+const enviarTudoBtn = document.getElementById("enviarTudoBtn");
+const previewDiv = document.getElementById("preview");
+
+const blocoSalvo = localStorage.getItem("reveillon_bloco_atual");
+if (blocoSalvo) blocoInput.value = blocoSalvo;
+
+let nomesBlocosExistentes = [];
+let ultimoBlocoCarregado = null;
+
+blocoInput.addEventListener("input", () => {
+  localStorage.setItem("reveillon_bloco_atual", blocoInput.value);
+});
+
+blocoInput.addEventListener("change", () => tentarCarregarBloco());
+blocoInput.addEventListener("blur", () => tentarCarregarBloco());
+
+async function tentarCarregarBloco() {
+  const nome = blocoInput.value.trim();
+  if (!nome || nome === ultimoBlocoCarregado) return;
+
+  if (!nomesBlocosExistentes.includes(nome)) {
+    ultimoBlocoCarregado = null;
+    return;
+  }
+
+  const editorTemConteudo = editor.textContent.trim().length > 0;
+  if (editorTemConteudo) {
+    const ok = confirm(`Carregar o conteúdo já salvo do bloco "${nome}"? Isso substitui o que está no editor agora (se não foi enviado, será perdido).`);
+    if (!ok) return;
+  }
+
+  await carregarConteudoDoBloco(nome);
+  ultimoBlocoCarregado = nome;
+}
+
+async function carregarConteudoDoBloco(nome) {
+  statusEl.textContent = "Carregando bloco...";
+  const { data, error } = await sb
+    .from("falas_reveillon")
+    .select("*")
+    .eq("bloco", nome)
+    .order("ordem", { ascending: true })
+    .order("id", { ascending: true });
+
+  if (error) {
+    statusEl.textContent = "Erro ao carregar bloco: " + error.message;
+    return;
+  }
+
+  editor.innerHTML = "";
+  let ultimaSecao = undefined;
+  (data || []).forEach(item => {
+    if (item.secao && item.secao !== ultimaSecao) {
+      const secaoLine = document.createElement("div");
+      secaoLine.textContent = "# " + item.secao;
+      editor.appendChild(secaoLine);
+      ultimaSecao = item.secao;
+    }
+    const linha = document.createElement("div");
+    const cfg = CORES[item.autor] || { bg: "#555" };
+    const mark = document.createElement("mark");
+    mark.dataset.autor = item.autor;
+    mark.style.background = cfg.bg + "55";
+    mark.style.borderBottom = `2px solid ${cfg.bg}`;
+    mark.title = cfg.label || item.autor;
+    mark.textContent = item.texto;
+    linha.appendChild(mark);
+    editor.appendChild(linha);
+  });
+
+  statusEl.textContent = `Bloco "${nome}" carregado (${(data || []).length} fala(s)) ✓`;
+  setTimeout(() => { statusEl.textContent = ""; }, 2000);
+  atualizarBotaoEnviar();
+}
+
+async function carregarBlocosExistentes() {
+  const { data, error } = await sb.from("falas_reveillon").select("bloco");
+  if (error || !data) return;
+  const nomes = [...new Set(data.map(d => d.bloco).filter(Boolean))];
+  nomesBlocosExistentes = nomes;
+  blocosDatalist.innerHTML = "";
+  nomes.forEach(nome => {
+    const opt = document.createElement("option");
+    opt.value = nome;
+    blocosDatalist.appendChild(opt);
+  });
+  renderMenuBlocos(nomes);
+
+  const nomeAtual = blocoInput.value.trim();
+  if (nomeAtual && nomes.includes(nomeAtual) && !ultimoBlocoCarregado) {
+    await carregarConteudoDoBloco(nomeAtual);
+    ultimoBlocoCarregado = nomeAtual;
+  }
+}
+
+// ---------- Menu visual de blocos existentes (funciona igual em celular e notebook) ----------
+const escolherBlocoBtn = document.getElementById("escolherBlocoBtn");
+const menuBlocos = document.getElementById("menuBlocos");
+
+function renderMenuBlocos(nomes) {
+  if (!nomes || nomes.length === 0) {
+    menuBlocos.innerHTML = `<div class="vazioMenu">Nenhum bloco criado ainda</div>`;
+    return;
+  }
+  menuBlocos.innerHTML = "";
+  nomes.forEach(nome => {
+    const opcao = document.createElement("div");
+    opcao.className = "opcaoBloco";
+    opcao.textContent = nome;
+    opcao.addEventListener("click", async () => {
+      blocoInput.value = nome;
+      localStorage.setItem("reveillon_bloco_atual", nome);
+      menuBlocos.classList.remove("visible");
+      ultimoBlocoCarregado = null;
+      await tentarCarregarBloco();
+    });
+    menuBlocos.appendChild(opcao);
+  });
+}
+
+escolherBlocoBtn.addEventListener("click", (e) => {
+  e.stopPropagation();
+  menuBlocos.classList.toggle("visible");
+});
+
+document.addEventListener("click", (e) => {
+  if (!menuBlocos.contains(e.target) && e.target !== escolherBlocoBtn) {
+    menuBlocos.classList.remove("visible");
+  }
+});
+
+// Cole diretamente com Ctrl+V (ou clique direito > Colar) dentro do editor.
+editor.addEventListener("paste", (e) => {
+  e.preventDefault();
+  const texto = (e.clipboardData || window.clipboardData).getData("text/plain");
+  document.execCommand("insertText", false, texto);
+  atualizarBotaoEnviar();
+});
+
+document.getElementById("limparBtn").addEventListener("click", () => {
+  if (confirm("Apagar todo o conteúdo do editor? Isso não afeta o que já está salvo nos tablets até você clicar em Enviar.")) {
+    editor.innerHTML = "";
+    atualizarBotaoEnviar();
+  }
+});
+
+editor.addEventListener("input", atualizarBotaoEnviar);
+
+// Atalhos de teclado: com texto selecionado, aperte 1/2/3 para marcar, ou 0 para remover
+editor.addEventListener("keydown", (e) => {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || sel.rangeCount === 0) return;
+
+  if (e.key === "0") {
+    e.preventDefault();
+    removerMarcacao();
+    return;
+  }
+
+  const idx = { "1": 0, "2": 1, "3": 2 }[e.key];
+  if (idx === undefined) return;
+  const chave = chavesAutor[idx];
+  if (!chave) return;
+  e.preventDefault();
+  marcarSelecao(chave);
+});
+
+function atualizarBotaoEnviar() {
+  const temMarcacoes = editor.querySelectorAll("mark").length > 0;
+  enviarTudoBtn.disabled = !temMarcacoes;
+  atualizarPreview();
+}
+
+// Extrai a estrutura do editor (seções + falas marcadas), na ordem exata do documento
+function extrairEstrutura() {
+  const estrutura = [];
+  let secaoAtual = null;
+
+  const todosOsNos = [];
+  const walkerGeral = document.createTreeWalker(editor, NodeFilter.SHOW_ELEMENT, null);
+  let atual = walkerGeral.nextNode();
+  while (atual) {
+    if (atual.tagName === "MARK") {
+      todosOsNos.push({ tipo: "mark", el: atual });
+    } else if (atual.tagName === "DIV" || atual.tagName === "P") {
+      const temMarkFilha = atual.querySelector("mark");
+      if (!temMarkFilha) {
+        const texto = (atual.textContent || "").trim();
+        if (/^#+/.test(texto)) {
+          todosOsNos.push({ tipo: "secao", texto: texto.replace(/^#+\s*/, "").trim() });
+        }
+      }
+    }
+    atual = walkerGeral.nextNode();
+  }
+
+  todosOsNos.forEach(item => {
+    if (item.tipo === "secao") {
+      secaoAtual = item.texto;
+      estrutura.push({ tipo: "secao", texto: secaoAtual });
+    } else if (item.tipo === "mark") {
+      const texto = (item.el.textContent || "").trim();
+      if (texto) {
+        estrutura.push({ tipo: "fala", texto: texto, autor: item.el.dataset.autor, secao: secaoAtual });
+      }
+    }
+  });
+
+  return estrutura;
+}
+
+function atualizarPreview() {
+  const estrutura = extrairEstrutura();
+  const falas = estrutura.filter(i => i.tipo === "fala");
+
+  if (falas.length === 0) {
+    previewDiv.innerHTML = `<div id="previewVazio">Marque falas no editor para ver a prévia aqui</div>`;
+    return;
+  }
+
+  previewDiv.innerHTML = "";
+  let contador = 0;
+  estrutura.forEach(item => {
+    if (item.tipo === "secao") {
+      const h = document.createElement("div");
+      h.className = "secaoTitulo";
+      h.textContent = item.texto;
+      previewDiv.appendChild(h);
+      return;
+    }
+    contador++;
+    const cfg = CORES[item.autor] || { bg: "#555", label: item.autor };
+    const div = document.createElement("div");
+    div.className = "fala";
+    div.style.background = cfg.bg + "26";
+    div.style.borderLeft = `3px solid ${cfg.bg}`;
+    div.innerHTML = `<div class="numBadge" style="color:${cfg.bg}">${contador}</div><div class="conteudoFala"><div class="lbl" style="color:${cfg.bg}">${cfg.label}</div><div class="txt">${item.texto.replace(/</g,"&lt;")}</div></div>`;
+    previewDiv.appendChild(div);
+  });
+}
+
+// Menu flutuante ao selecionar texto
+function montarSelMenu() {
+  selMenu.innerHTML = "";
+  Object.entries(CORES).forEach(([key, cfg]) => {
+    const btn = document.createElement("button");
+    btn.style.background = cfg.bg;
+    btn.textContent = cfg.label;
+    btn.addEventListener("mousedown", (e) => {
+      e.preventDefault();
+      marcarSelecao(key);
+    });
+    selMenu.appendChild(btn);
+  });
+  const btnRemover = document.createElement("button");
+  btnRemover.style.background = "#3a3f4d";
+  btnRemover.style.color = "#fca5a5";
+  btnRemover.textContent = "✕ Remover";
+  btnRemover.addEventListener("mousedown", (e) => {
+    e.preventDefault();
+    removerMarcacao();
+  });
+  selMenu.appendChild(btnRemover);
+}
+montarSelMenu();
+
+function mostrarSelMenu() {
+  const sel = window.getSelection();
+  if (!sel || sel.isCollapsed || sel.rangeCount === 0) {
+    selMenu.style.display = "none";
+    return;
+  }
+  const range = sel.getRangeAt(0);
+  if (!editor.contains(range.commonAncestorContainer)) {
+    selMenu.style.display = "none";
+    return;
+  }
+  const rect = range.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0) {
+    selMenu.style.display = "none";
+    return;
+  }
+  selMenu.style.display = "flex";
+  selMenu.style.left = "-9999px";
+  selMenu.style.top = "-9999px";
+  const menuWidth = selMenu.offsetWidth || 200;
+  const menuHeight = selMenu.offsetHeight || 40;
+  let left = rect.left + rect.width / 2 - menuWidth / 2;
+  left = Math.max(8, Math.min(left, window.innerWidth - menuWidth - 8));
+  let top = rect.top - menuHeight - 8;
+  if (top < 8) top = rect.bottom + 8;
+  selMenu.style.left = left + "px";
+  selMenu.style.top = top + "px";
+}
+
+document.addEventListener("selectionchange", () => {
+  if (document.activeElement === editor || editor.contains(document.getSelection().anchorNode)) {
+    mostrarSelMenu();
+  }
+});
+window.addEventListener("scroll", () => { selMenu.style.display = "none"; }, true);
+
+function marcaIntersectaRange(mark, range) {
+  try {
+    const markRange = document.createRange();
+    markRange.selectNodeContents(mark);
+    const antesDeTudo = range.compareBoundaryPoints(Range.END_TO_START, markRange) >= 0;
+    const depoisDeTudo = range.compareBoundaryPoints(Range.START_TO_END, markRange) <= 0;
+    return !antesDeTudo && !depoisDeTudo;
+  } catch (e) {
+    return range.intersectsNode(mark);
+  }
+}
+
+function desfazerMarksNoRange(range) {
+  const marksAfetadas = Array.from(editor.querySelectorAll("mark")).filter(m =>
+    marcaIntersectaRange(m, range)
+  );
+  marksAfetadas.forEach(m => {
+    const parent = m.parentNode;
+    while (m.firstChild) parent.insertBefore(m.firstChild, m);
+    parent.removeChild(m);
+  });
+  editor.normalize();
+}
+
+function marcarSelecao(autorKey) {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+
+  const range = sel.getRangeAt(0);
+  const texto = range.toString();
+  if (!texto.trim()) return;
+
+  desfazerMarksNoRange(range);
+
+  const cfg = CORES[autorKey];
+  const mark = document.createElement("mark");
+  mark.dataset.autor = autorKey;
+  mark.style.background = cfg.bg + "55";
+  mark.style.borderBottom = `2px solid ${cfg.bg}`;
+  mark.title = cfg.label;
+  try {
+    range.surroundContents(mark);
+  } catch (e) {
+    const frag = range.extractContents();
+    mark.appendChild(frag);
+    range.insertNode(mark);
+  }
+
+  sel.removeAllRanges();
+  selMenu.style.display = "none";
+  atualizarBotaoEnviar();
+}
+
+function removerMarcacao() {
+  const sel = window.getSelection();
+  if (!sel || sel.rangeCount === 0 || sel.isCollapsed) return;
+
+  const range = sel.getRangeAt(0);
+  desfazerMarksNoRange(range);
+
+  sel.removeAllRanges();
+  selMenu.style.display = "none";
+  atualizarBotaoEnviar();
+}
+
+// ---------- Enviar tudo de uma vez ----------
+enviarTudoBtn.addEventListener("click", async () => {
+  const bloco = blocoInput.value.trim();
+  if (!bloco) {
+    statusEl.textContent = "Preencha o nome do bloco antes de enviar.";
+    blocoInput.focus();
+    return;
+  }
+
+  const estrutura = extrairEstrutura();
+  const linhas = estrutura.filter(i => i.tipo === "fala" && i.texto.trim().length > 0);
+
+  if (linhas.length === 0) {
+    statusEl.textContent = "Marque pelo menos um trecho antes de enviar.";
+    return;
+  }
+
+  if (!confirm(`Enviar ${linhas.length} fala(s) para o bloco "${bloco}"? Isso substitui tudo que já estava nesse bloco.`)) {
+    return;
+  }
+
+  enviarTudoBtn.disabled = true;
+  statusEl.textContent = "Enviando...";
+
+  const { error: erroDelete } = await sb.from("falas_reveillon").delete().eq("bloco", bloco);
+  if (erroDelete) {
+    statusEl.textContent = "Erro ao limpar bloco anterior: " + erroDelete.message;
+    enviarTudoBtn.disabled = false;
+    return;
+  }
+
+  const linhasParaInserir = linhas.map((l, index) => ({
+    texto: l.texto,
+    autor: l.autor,
+    bloco: bloco,
+    secao: l.secao || null,
+    ordem: index
+  }));
+  const { error } = await sb.from("falas_reveillon").insert(linhasParaInserir);
+
+  if (error) {
+    statusEl.textContent = "Erro ao enviar: " + error.message;
+    enviarTudoBtn.disabled = false;
+    return;
+  }
+
+  statusEl.textContent = `${linhas.length} fala(s) enviada(s) para "${bloco}" ✓`;
+  carregarBlocosExistentes();
+  setTimeout(() => { statusEl.textContent = ""; }, 2500);
+});
+</script>
+</body>
+</html>
