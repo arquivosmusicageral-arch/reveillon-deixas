@@ -1,5 +1,5 @@
-const CACHE_VERSION = "reveillon-v1";
-const ASSETS = ["./tela.html","./diretora.html","./painel.html","./index.html","./config.js","./manifest.json","./assets/logo-reveillon.svg"];
+const CACHE_VERSION = "reveillon-v2";
+const ASSETS = ["./tela.html","./diretora.html","./painel.html","./index.html","./config.js","./manifest.json","./assets/logo-reveillon.png","./assets/logo-topo.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_VERSION).then((cache) => cache.addAll(ASSETS)));
